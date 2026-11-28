@@ -1,0 +1,55 @@
+---
+import { t, projectBase, type Lang } from '../i18n/ui';
+import { slugOf, hasPage, type Project } from '../lib/projects';
+
+interface Props { project: Project; lang: Lang }
+const { project, lang } = Astro.props;
+const d = project.data;
+const href = hasPage(project) ? `${projectBase[lang]}/${slugOf(project)}/` : undefined;
+---
+
+<article class="card">
+  {d.image && (
+    <div class="card__media" class:list={[{ 'card__media--contain': d.imageFit === 'contain' }]}>
+      <img src={d.image} alt={d.imageAlt ?? ''} width="800" height="500" loading="lazy" decoding="async" style={`object-fit:${d.imageFit};object-position:${d.imagePosition}`} />
+    </div>
+  )}
+  <div class="card__body">
+    <p class="card__meta">
+      <span class="eyebrow">{d.kind}</span>
+      <span class={`status status--${d.status}`}>{t(lang, `status.${d.status}`)}</span>
+    </p>
+    <h3 class="card__title">
+      {href ? <a href={href}>{d.title}</a> : d.title}
+    </h3>
+    <p class="card__summary">{d.summary}</p>
+    <p class="card__role"><strong>{t(lang, 'projects.role')}:</strong> {d.role}</p>
+    <ul class="chips" aria-label={t(lang, 'projects.stack')}>
+      {d.stack.map((s) => <li>{s}</li>)}
+    </ul>
+    {href && <span class="card__more" aria-hidden="true">{t(lang, 'projects.read')} →</span>}
+  </div>
+</article>
+
+<style>
+  .card {
+    position: relative; display: flex; flex-direction: column; overflow: hidden;
+    background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius);
+    transition: transform 0.25s var(--ease), box-shadow 0.25s var(--ease);
+  }
+  .card:has(a):hover { transform: translateY(-3px); box-shadow: var(--shadow); }
+  .card__media { position: relative; aspect-ratio: 16 / 10; background: var(--accent-soft); border-bottom: 1px solid var(--line); }
+  .card__media img { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .card__media--contain img { inset: 18px; width: calc(100% - 36px); height: calc(100% - 36px); }
+  .card__body { display: flex; flex-direction: column; gap: 10px; padding: 20px 22px 22px; flex: 1; }
+  .card__meta { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; margin: 0; }
+  .card__title { font-size: 1.5rem; }
+  .card__title a { text-decoration: none; }
+  /* the whole card is the link target */
+  .card__title a::after { content: ''; position: absolute; inset: 0; }
+  .card__summary { color: var(--ink-2); margin: 0; }
+  .card__role { font-size: 0.9rem; color: var(--ink-2); margin: 0; }
+  .card__role strong { color: var(--ink); font-weight: 600; }
+  .card__more { margin-top: auto; padding-top: 6px; font-weight: 600; color: var(--accent); font-size: 0.92rem; }
+  @media (prefers-reduced-motion: reduce) { .card, .card:has(a):hover { transition: none; transform: none; } }
+</style>

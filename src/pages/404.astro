@@ -1,0 +1,18 @@
+---
+import Base from '../layouts/Base.astro';
+---
+
+<Base lang="pt" title="Página não encontrada" altPath="/en/">
+  <section class="wrap nf">
+    <h1>Página não encontrada</h1>
+    <p>O endereço pode ter mudado com o site novo. O portfólio anterior continua em <a href="/apple/">/apple</a>.</p>
+    <p lang="en">Page not found. The previous portfolio is still at <a href="/apple/">/apple</a>.</p>
+    <p><a class="btn btn--solid" href="/">Ir para o início</a></p>
+  </section>
+</Base>
+
+<style>
+  .nf { padding-block: clamp(64px, 12vw, 160px); max-width: 640px; }
+  .nf h1 { font-size: clamp(2.2rem, 6vw, 3.6rem); margin-bottom: 18px; }
+  .nf p { color: var(--ink-2); }
+</style>

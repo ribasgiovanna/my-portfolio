@@ -1,0 +1,99 @@
+---
+import '../styles/global.css';
+import { t, homePath, type Lang } from '../i18n/ui';
+
+interface Props {
+  lang: Lang;
+  title?: string;
+  description?: string;
+  // path of the same page in the other language, for the switcher and hreflang
+  altPath: string;
+  image?: string;
+}
+
+const { lang, title, description, altPath, image = '/images/og.png' } = Astro.props;
+const pageTitle = title ? `${title} · Giovanna Ribas` : t(lang, 'meta.title');
+const pageDescription = description ?? t(lang, 'meta.description');
+const canonical = new URL(Astro.url.pathname, Astro.site);
+const alternate = new URL(altPath, Astro.site);
+const otherLang: Lang = lang === 'pt' ? 'en' : 'pt';
+const home = homePath[lang];
+---
+
+<!doctype html>
+<html lang={lang === 'pt' ? 'pt-BR' : 'en'}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{pageTitle}</title>
+    <meta name="description" content={pageDescription} />
+    <link rel="canonical" href={canonical} />
+    <link rel="alternate" hreflang={lang === 'pt' ? 'pt-BR' : 'en'} href={canonical} />
+    <link rel="alternate" hreflang={otherLang === 'pt' ? 'pt-BR' : 'en'} href={alternate} />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={pageDescription} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={new URL(image, Astro.site)} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Inter:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <a class="skip" href="#main">{t(lang, 'skip')}</a>
+    <header class="top">
+      <nav class="top__nav wrap" aria-label={lang === 'pt' ? 'Principal' : 'Main'}>
+        <a class="top__name" href={home}>Giovanna Ribas</a>
+        <ul class="top__links">
+          <li><a href={`${home}#projetos`}>{t(lang, 'nav.projects')}</a></li>
+          <li><a href={`${home}#experiencia`}>{t(lang, 'nav.experience')}</a></li>
+          <li><a href={`${home}#sobre`}>{t(lang, 'nav.about')}</a></li>
+          <li><a href={`${home}#contato`}>{t(lang, 'nav.contact')}</a></li>
+        </ul>
+        <a class="top__lang" href={altPath} hreflang={otherLang} lang={otherLang}>
+          <span aria-hidden="true">{t(lang, 'nav.langShort')}</span>
+          <span class="sr">{t(lang, 'nav.lang')}</span>
+        </a>
+      </nav>
+    </header>
+    <main id="main">
+      <slot />
+    </main>
+    <footer class="foot">
+      <div class="wrap foot__row">
+        <span>© {new Date().getFullYear()} Giovanna Ribas dos Reis</span>
+        <span>{t(lang, 'footer.built')}</span>
+      </div>
+    </footer>
+  </body>
+</html>
+
+<style>
+  .top {
+    position: sticky; top: 0; z-index: 50;
+    background: color-mix(in srgb, var(--paper) 82%, transparent);
+    backdrop-filter: blur(14px) saturate(160%); -webkit-backdrop-filter: blur(14px) saturate(160%);
+    border-bottom: 1px solid var(--line);
+  }
+  .top__nav { display: flex; align-items: center; gap: 24px; min-height: 64px; }
+  .top__name { font-family: var(--serif); font-size: 1.15rem; font-weight: 600; text-decoration: none; margin-right: auto; }
+  .top__links { display: flex; gap: 22px; list-style: none; margin: 0; padding: 0; font-size: 0.95rem; }
+  .top__links a { text-decoration: none; color: var(--ink-2); }
+  .top__links a:hover { color: var(--accent); }
+  .top__lang {
+    font: 600 0.78rem/1 var(--mono); letter-spacing: 0.06em; text-decoration: none;
+    border: 1px solid var(--line); border-radius: 999px; padding: 10px 12px; min-height: 40px;
+    display: inline-flex; align-items: center;
+  }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  @media (max-width: 720px) {
+    .top__links { display: none; }
+  }
+  .foot { border-top: 1px solid var(--line); padding-block: 28px; color: var(--ink-3); font-size: 0.85rem; }
+  .foot__row { display: flex; flex-wrap: wrap; gap: 8px 24px; justify-content: space-between; }
+</style>
